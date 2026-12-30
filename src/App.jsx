@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,7 +15,6 @@ import { portfolioData } from './data/portfolioData.js';
 import { CanvasFrame, SectionEyebrow } from './components/CanvasFrame.jsx';
 import { ScrollRevealText } from './components/ScrollRevealText.jsx';
 import { ServicesFan } from './components/ServicesFan.jsx';
-import { CaseStudyDrawer } from './components/CaseStudyDrawer.jsx';
 import { FloatingDock } from './components/FloatingDock.jsx';
 import {
   CursorTag,
@@ -25,6 +25,7 @@ import {
   HeroSelectionOverlay,
   useHeroCanvasDrag,
 } from './components/HeroCanvasSelector.jsx';
+import { HeroIntroFrame } from './components/HeroIntroFrame.jsx';
 import {
   EDITORIAL_EASE,
   HOVER_IMAGE_TRANSITION,
@@ -57,7 +58,7 @@ function MaskedLine({ children, delay = 0 }) {
  * - Subtle hover elevation (-3px), smooth scale: 1.05 zoom (0.6s, [0.16,1,0.3,1]),
  *   layered bottom-to-top CTA wipe, and crisp steady typography.
  */
-function ProjectCard({ project, index, total, onSelect }) {
+function ProjectCard({ project, index, total }) {
   const [hovered, setHovered] = useState(false);
   const isLocked = Boolean(project.isLocked ?? project.locked);
   const useContain = project.imageFit === 'contain';
@@ -74,24 +75,28 @@ function ProjectCard({ project, index, total, onSelect }) {
       onHoverEnd={() => setHovered(false)}
       className="will-change-transform"
     >
-      <CanvasFrame
-        interactive
-        labelPill
-        label={project.label}
-        labelIcon={
-          <Diamond
-            className="h-3 w-3 text-[#FF3C00] transition-colors duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-white"
-            strokeWidth={1.9}
-          />
-        }
-        rightLabel={
-          <span className="font-mono-label text-[11px] tracking-[0.06em] text-black/45 transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-[#FF3C00]">
-            {project.index} / {String(total).padStart(2, '0')}
-          </span>
-        }
-        onClick={() => onSelect(project)}
-        innerClassName="p-6 sm:p-7 md:p-8 transition-shadow duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:shadow-[0_24px_48px_-28px_rgba(0,0,0,0.18)]"
+      <Link
+        to={`/work/${project.id}`}
+        aria-label={`${project.title} — ${ctaText}`}
+        className="block no-underline"
       >
+        <CanvasFrame
+          interactive
+          labelPill
+          label={project.label}
+          labelIcon={
+            <Diamond
+              className="h-3 w-3 text-[#FF3C00] transition-colors duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-white"
+              strokeWidth={1.9}
+            />
+          }
+          rightLabel={
+            <span className="font-mono-label text-[11px] tracking-[0.06em] text-black/45 transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-[#FF3C00]">
+              {project.index} / {String(total).padStart(2, '0')}
+            </span>
+          }
+          innerClassName="p-6 sm:p-7 md:p-8 transition-shadow duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:shadow-[0_24px_48px_-28px_rgba(0,0,0,0.18)]"
+        >
         <div className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-12 md:gap-10">
           {/* Left editorial copy — crisp and steady on hover */}
           <div className="flex flex-col justify-between p-1 md:col-span-6 md:p-2">
@@ -138,14 +143,7 @@ function ProjectCard({ project, index, total, onSelect }) {
                 </div>
               )}
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelect(project);
-                }}
-                className="wipe-btn wipe-btn-group inline-flex h-11 cursor-pointer items-center gap-2 border border-black bg-white px-5 text-[14.5px] font-medium text-black transition-colors duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]"
-              >
+              <span className="wipe-btn wipe-btn-group inline-flex h-11 items-center gap-2 border border-black bg-white px-5 text-[14.5px] font-medium text-black transition-colors duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]">
                 <span>{ctaText}</span>
                 {isLocked ? (
                   <Lock className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -158,7 +156,7 @@ function ProjectCard({ project, index, total, onSelect }) {
                     <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
                   </motion.span>
                 )}
-              </button>
+              </span>
             </div>
           </div>
 
@@ -181,7 +179,8 @@ function ProjectCard({ project, index, total, onSelect }) {
             </div>
           </div>
         </div>
-      </CanvasFrame>
+        </CanvasFrame>
+      </Link>
     </motion.div>
   );
 }
@@ -190,7 +189,7 @@ export default function App() {
   const { site, socials, hero, about, experience, work, services, testimonials, contact } =
     portfolioData;
 
-  const [selectedProject, setSelectedProject] = useState(null);
+  const location = useLocation();
   const [testimonialIdx, setTestimonialIdx] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -227,16 +226,21 @@ export default function App() {
     };
   }, []);
 
-  // Pause Lenis background scroll whenever the case study drawer is open
+  // Restore page title and scroll cleanly to hash sections when returning from a case study page
   useEffect(() => {
-    const lenis = lenisRef.current;
-    if (!lenis) return;
-    if (selectedProject) {
-      lenis.stop();
-    } else {
-      lenis.start();
-    }
-  }, [selectedProject]);
+    document.title = `${site.name} — ${site.role}`;
+    if (!location.hash) return;
+    const timer = window.setTimeout(() => {
+      const target = document.querySelector(location.hash);
+      if (!target) return;
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(target, { offset: -20, immediate: true });
+      } else {
+        target.scrollIntoView({ behavior: 'auto' });
+      }
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [location.hash, site.name, site.role]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 28);
@@ -276,7 +280,6 @@ export default function App() {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="canvas-grid min-h-screen text-black">
         {/* ── Ultra-Minimal Top Brand Bar (fades to subtle glass on scroll) ── */}
         <header
@@ -347,14 +350,8 @@ export default function App() {
             <HeroSelectionOverlay frame={heroSelectionFrame} />
 
             <div className="relative z-10 mx-auto max-w-[900px]">
-              <motion.div
-                data-no-drag="true"
-                initial={{ opacity: 0, y: 28 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
-                className="cursor-default"
-              >
-                <CanvasFrame
+              <div data-no-drag="true" className="cursor-default">
+                <HeroIntroFrame
                   label={hero.frameLabel}
                   rightLabel={
                     <span className="font-mono-label inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.06em] text-black/60">
@@ -365,66 +362,68 @@ export default function App() {
                       {site.availability}
                     </span>
                   }
-                  innerClassName="p-7 sm:p-10 md:p-12"
                 >
                   <div className="flex flex-col items-center gap-8 md:flex-row md:gap-12">
-                    {/* Left portrait sized to Affinitty's ~315x368 ratio */}
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.98 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.95, delay: 0.08, ease: EDITORIAL_EASE }}
-                      className="w-full shrink-0 md:w-[312px]"
-                    >
-                      <div className="relative aspect-[315/368] w-full overflow-hidden rounded-[6px] border border-black/10 bg-[#EAE6DE]">
+                    {/* Step 2: Existing profile photo revealed via smooth clip-path mask */}
+                    <div className="w-full shrink-0 md:w-[312px]">
+                      <motion.div
+                        initial={{ clipPath: 'inset(100% 0% 0% 0%)', opacity: 0.25 }}
+                        animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
+                        transition={{ duration: 0.82, delay: 0.96, ease: EDITORIAL_EASE }}
+                        className="relative aspect-[315/368] w-full overflow-hidden border border-black/10 bg-[#EAE6DE] will-change-[clip-path,opacity]"
+                      >
                         <motion.img
                           src={hero.portrait.src}
                           alt={hero.portrait.alt}
-                          initial={{ scale: 1.04 }}
+                          initial={{ scale: 1.07 }}
                           animate={{ scale: 1 }}
-                          transition={{ duration: 1.0, ease: EDITORIAL_EASE }}
+                          transition={{ duration: 0.95, delay: 0.96, ease: EDITORIAL_EASE }}
                           className="h-full w-full object-cover object-top grayscale will-change-transform"
                         />
-                      </div>
-                    </motion.div>
+                      </motion.div>
+                    </div>
 
-                    {/* Right intro copy — clean 0.08s weighted stagger */}
-                    <motion.div
-                      variants={heroStaggerContainer}
-                      initial="hidden"
-                      animate="visible"
-                      className="flex-1"
-                    >
+                    {/* Step 3: Existing intro copy revealed in staggered slide-up sequence */}
+                    <div className="flex-1">
                       <motion.p
-                        variants={heroStaggerItem}
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.7, delay: 1.18, ease: EDITORIAL_EASE }}
                         className="font-mono-label text-[11.5px] uppercase tracking-[0.08em] text-[#06060699]"
                       >
                         {site.role} · {site.location}
                       </motion.p>
 
                       <h1 className="font-display mt-4 text-[40px] font-medium leading-[1.12] tracking-[-0.025em] text-black sm:text-[48px] lg:text-[52px]">
-                        <MaskedLine delay={0.14}>{hero.greeting}</MaskedLine>
-                        <MaskedLine delay={0.24}>
+                        <MaskedLine delay={1.27}>{hero.greeting}</MaskedLine>
+                        <MaskedLine delay={1.36}>
                           {hero.name}
                           <span className="text-[#FF3C00]">.</span>
                         </MaskedLine>
                       </h1>
 
                       <motion.p
-                        variants={heroStaggerItem}
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.7, delay: 1.46, ease: EDITORIAL_EASE }}
                         className="font-display mt-4 text-[19px] font-medium leading-[1.35] tracking-[-0.015em] text-black/85 sm:text-[20px]"
                       >
                         {hero.headline}
                       </motion.p>
 
                       <motion.p
-                        variants={heroStaggerItem}
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.7, delay: 1.55, ease: EDITORIAL_EASE }}
                         className="mt-3 max-w-[44ch] text-[15.5px] leading-[1.58] text-[#06060699]"
                       >
                         {hero.subtitle}
                       </motion.p>
 
                       <motion.div
-                        variants={heroStaggerItem}
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.7, delay: 1.64, ease: EDITORIAL_EASE }}
                         className="mt-8 flex flex-wrap items-center gap-3"
                       >
                         <a
@@ -447,15 +446,15 @@ export default function App() {
                           {hero.secondaryCta.label}
                         </a>
                       </motion.div>
-                    </motion.div>
+                    </div>
                   </div>
-                </CanvasFrame>
+                </HeroIntroFrame>
 
-                {/* Minimal cursor pill anchored off bottom-right corner */}
+                {/* Minimal cursor pill glides in after hero text finishes */}
                 <div className="mt-3 flex justify-end pr-2 sm:-mt-2 sm:translate-x-5">
-                  <CursorTag label={hero.cursorTag} />
+                  <CursorTag label={hero.cursorTag} delay={1.76} />
                 </div>
-              </motion.div>
+              </div>
             </div>
           </section>
 
@@ -525,7 +524,6 @@ export default function App() {
                     project={project}
                     index={idx}
                     total={work.projects.length}
-                    onSelect={setSelectedProject}
                   />
                 ))}
               </div>
@@ -828,15 +826,6 @@ export default function App() {
 
         {/* ── Persistent Floating Dock ───────────────────────────────────────── */}
         <FloatingDock onNavigate={scrollToHash} />
-
-        {/* ── Case Study & Hobbies Showcase Drawer ───────────────────────────── */}
-        <CaseStudyDrawer
-          project={selectedProject}
-          allProjects={work.projects}
-          onClose={() => setSelectedProject(null)}
-          onSelectProject={(proj) => setSelectedProject(proj)}
-        />
       </div>
-    </MotionConfig>
   );
 }

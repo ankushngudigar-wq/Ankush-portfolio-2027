@@ -105,12 +105,12 @@ export function FooterDraftingCurves() {
 /**
  * Multiplayer cursor + role pill with subtle continuous vertical bob matching affinitty.framer.website.
  */
-export function CursorTag({ label }) {
+export function CursorTag({ label, delay = 0.45 }) {
   return (
     <motion.div
       initial={{ opacity: 0, x: 14, y: 12 }}
       animate={{ opacity: 1, x: 0, y: 0 }}
-      transition={{ duration: 0.85, delay: 0.45, ease: EDITORIAL_EASE }}
+      transition={{ duration: 0.8, delay, ease: EDITORIAL_EASE }}
       className="pointer-events-none hidden sm:inline-flex"
     >
       <motion.div
