@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+:root {
+  /* Matched directly to affinitty.framer.website warm paper surface with strict monochrome + #FF3C00 */
+  --bg-canvas: #fff9f2;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f5f0e8;
+  --ink-primary: #000000;
+  --ink-secondary: rgba(6, 6, 6, 0.6);
+  --ink-muted: rgba(6, 6, 6, 0.45);
+  --border-hairline: rgba(10, 10, 10, 0.14);
+  --border-strong: #000000;
+  --accent: #ff3c00;
+  --accent-soft: rgba(255, 60, 0, 0.08);
+  --font-display: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    overflow-x: hidden;
+    font-feature-settings: "blwf" 1, "cv03" 1, "cv04" 1, "cv09" 1, "cv11" 1;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-feature-settings: normal;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: #ffffff;
+  }
+}
+
+/* Lenis smooth scroll helper classes */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-label {
+  font-family: var(--font-mono);
+}
+
+/* Architectural 3-layer drafting-paper SVG pattern matching affinitty.framer.website
+   (minor 8px subgrid + major 80px grid + crisp corner + crosshairs on #FFF9F2) */
+.canvas-grid {
+  background-color: var(--bg-canvas);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cdefs%3E%3Cpattern id='minor' width='8' height='8' patternUnits='userSpaceOnUse'%3E%3Cpath d='M 8 0 L 0 0 0 8' fill='none' stroke='rgba(0,0,0,0.032)' stroke-width='0.5'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='80' height='80' fill='url(%23minor)'/%3E%3Cpath d='M 80 0 L 0 0 0 80' fill='none' stroke='rgba(0,0,0,0.065)' stroke-width='0.65'/%3E%3Cpath d='M0 0h3M0 0v3M80 0h-3M0 80v-3' fill='none' stroke='rgba(0,0,0,0.12)' stroke-width='0.75' stroke-linecap='square'/%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+/* Subtle layered bottom-to-top editorial button wipe inspired by affinitty.framer.website */
+.wipe-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.wipe-btn::before,
+.wipe-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateY(102%);
+  pointer-events: none;
+}
+.wipe-btn::before {
+  z-index: -2;
+  background-color: #1a1a18;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wipe-btn::after {
+  z-index: -1;
+  background-color: var(--accent);
+  transition: transform 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
+}
+.wipe-btn:hover::before,
+.wipe-btn:hover::after,
+.group:hover .wipe-btn-group::before,
+.group:hover .wipe-btn-group::after {
+  transform: translateY(0%);
+}
+.wipe-btn:hover,
+.group:hover .wipe-btn-group {
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+/* Inverse solid-dark button wipe to #FF3C00 */
+.wipe-btn-solid {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.wipe-btn-solid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--accent);
+  transform: translateY(102%);
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.wipe-btn-solid:hover::after {
+  transform: translateY(0%);
+}
+.wipe-btn-solid:hover {
+  border-color: var(--accent);
+}
+
+/* Subtle blinking underscore on framed section eyebrows */
+@keyframes blink-cursor {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.eyebrow-cursor {
+  display: inline-block;
+  color: var(--accent);
+  animation: blink-cursor 1.15s step-end infinite;
+}
+
+/* Pulsing availability status dot */
+@keyframes status-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.status-ping {
+  animation: status-pulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyebrow-cursor,
+  .status-ping {
+    animation: none;
+  }
+  .wipe-btn::before,
+  .wipe-btn::after,
+  .wipe-btn-solid::after {
+    transition: none;
+  }
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.18);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
